@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "700591612375",
+    "project_id": "smart-kebele-store",
+    "storage_bucket": "smart-kebele-store.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:700591612375:android:dc6b1b56080364e4dcab92",
+        "android_client_info": {
+          "package_name": "com.example.smart_kebele"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "700591612375-8euso1kpj8sk8e7jct8boime24hv1otj.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCe5MyXco2j4hyrixPfIzygD-pczkKJR90"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "700591612375-8euso1kpj8sk8e7jct8boime24hv1otj.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "700591612375-2i0a63l6vqgfm4l829m1spev6llnrqgb.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.smartKebele"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

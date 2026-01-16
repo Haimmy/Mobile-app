@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="Smart Kebele ID System">
+  
+  <!-- ADD THIS LINE FOR GOOGLE SIGN-IN -->
+  <meta name="google-signin-client_id" content="700591612375-8euso1kpj8sk8e7jct8boime24hv1otj.apps.googleusercontent.com">
+  
+  <!-- iOS meta tags & icons -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="smart_kebele">
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>Smart Kebele</title>
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+  <script>
+    // The value below is injected by flutter build, do not touch.
+    var serviceWorkerVersion = null;
+  </script>
+  <!-- This script adds the flutter initialization JS code -->
+  <script src="flutter.js" defer></script>
+  <script>
+    window.addEventListener('load', function(ev) {
+      // Download main.dart.js
+      _flutter.loader.loadEntrypoint({
+        serviceWorker: {
+          serviceWorkerVersion: serviceWorkerVersion,
+        }
+      }).then(function(engineInitializer) {
+        return engineInitializer.initializeEngine();
+      }).then(function(appRunner) {
+        return appRunner.runApp();
+      });
+    });
+  </script>
+
+  <!-- Firebase SDKs for Web -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script> <!-- ADDED THIS LINE -->
+  
+  <!-- ADD THIS LINE FOR GOOGLE IDENTITY SERVICES -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  
+  <script>
+    // Your Firebase Configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyAbV63C5rS_m_NsxzdYUC_PJpOkG82qmzU",
+      authDomain: "smart-kebele-e2e7d.firebaseapp.com",
+      projectId: "smart-kebele-e2e7d",
+      storageBucket: "smart-kebele-e2e7d.firebasestorage.app",
+      messagingSenderId: "975387933494",
+      appId: "1:975387933494:web:cb175d640ff9cf92415197",
+      measurementId: "G-N6XNLNMDEJ"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    
+    console.log('Firebase initialized for Smart Kebele');
+  </script>
+
+  <!-- ========== FAMILY REGISTRATION MODAL (ADD THIS PART) ========== -->
+  <!-- Family Registration Modal (Hidden by default) -->
+  <div id="familyRegistrationModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000;">
+    <div style="background:white; width:90%; max-width:500px; margin:50px auto; padding:20px; border-radius:10px; max-height:90vh; overflow-y:auto;">
+      <h2>Register Family</h2>
+      
+      <form id="familyForm">
+        <!-- Basic Info -->
+        <div style="margin-bottom:15px;">
+          <label>Father's Name *</label>
+          <input type="text" id="fatherName" style="width:100%; padding:8px; margin-top:5px;" required>
+        </div>
+        
+        <div style="margin-bottom:15px;">
+          <label>Mother's Name *</label>
+          <input type="text" id="motherName" style="width:100%; padding:8px; margin-top:5px;" required>
+        </div>
+        
+        <!-- Children -->
+        <div style="margin-bottom:15px;">
+          <label>
+            <input type="checkbox" id="hasChildren" onchange="toggleChildrenFields()">
+            Has Children?
+          </label>
+          <div id="childrenFields" style="margin-top:10px; display:none;">
+            <label>Children Names (comma separated):</label>
+            <input type="text" id="childrenNames" style="width:100%; padding:8px; margin-top:5px;" 
+                  placeholder="e.g., Abel, Sarah, Mikael">
+          </div>
+        </div>
+        
+        <!-- ===== ADDRESS FIELDS ===== -->
+        <div style="margin-bottom:15px; padding:15px; background:#f8f9fa; border-radius:8px; border-left:4px solid #2196F3;">
+          <h4 style="margin-top:0; margin-bottom:12px; color:#2196F3;">📌 Family Address</h4>
+          
+          <div style="margin-bottom:10px;">
+            <label>City *</label>
+            <select id="city" style="width:100%; padding:8px; margin-top:5px;" required>
+              <option value="">Select City</option>
+              <option value="Addis Ababa" selected>Addis Ababa</option>
+              <option value="Adama">Adama</option>
+              <option value="Bahir Dar">Bahir Dar</option>
+              <option value="Dire Dawa">Dire Dawa</option>
+              <option value="Mekelle">Mekelle</option>
+              <option value="Hawassa">Hawassa</option>
+              <option value="Jimma">Jimma</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          
+          <div style="margin-bottom:10px;">
+            <label>Sub-City / Zone</label>
+            <select id="subCity" style="width:100%; padding:8px; margin-top:5px;">
+              <option value="">Select Sub-City</option>
+              <option value="Bole">Bole</option>
+              <option value="Kirkos">Kirkos</option>
+              <option value="Arada">Arada</option>
+              <option value="Lideta">Lideta</option>
+              <option value="Yeka">Yeka</option>
+              <option value="Nifas Silk">Nifas Silk</option>
+              <option value="Kolfe Keranio">Kolfe Keranio</option>
+              <option value="Gulele">Gulele</option>
+            </select>
+          </div>
+          
+          <div style="display:flex; gap:10px; margin-bottom:10px;">
+            <div style="flex:1;">
+              <label>Woreda</label>
+              <input type="number" id="woreda" min="1" max="30" style="width:100%; padding:8px; margin-top:5px;" placeholder="1-30">
+            </div>
+            <div style="flex:1;">
+              <label>Kebele</label>
+              <input type="number" id="kebele" min="1" max="50" style="width:100%; padding:8px; margin-top:5px;" placeholder="1-50">
+            </div>
+          </div>
+          
+          <div style="margin-bottom:10px;">
+            <label>House Number / Street</label>
+            <input type="text" id="houseNumber" style="width:100%; padding:8px; margin-top:5px;" placeholder="e.g., 123, Main Street">
+          </div>
+          
+          <div style="margin-bottom:10px;">
+            <label>Phone Number</label>
+            <input type="tel" id="phone" style="width:100%; padding:8px; margin-top:5px;" placeholder="e.g., 0912345678">
+          </div>
+        </div>
+        <!-- ===== END ADDRESS FIELDS ===== -->
+        
+        <!-- House Plan -->
+        <div style="margin-bottom:15px;">
+          <label>
+            <input type="checkbox" id="hasHouse" onchange="toggleHousePlanField()">
+            Has House Plan? (Optional)
+          </label>
+          <div id="housePlanField" style="margin-top:10px; display:none;">
+            <label>Upload House Plan (Image/PDF):</label>
+            <input type="file" id="housePlanFile" style="width:100%; padding:8px; margin-top:5px;" 
+                  accept="image/*,.pdf">
+            <div id="uploadProgress" style="display:none; margin-top:10px;">
+              <progress id="uploadProgressBar" value="0" max="100"></progress>
+              <span id="uploadStatus">Uploading...</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Buttons -->
+        <div style="display:flex; gap:10px; margin-top:20px;">
+          <button type="submit" style="flex:1; padding:10px; background:#4CAF50; color:white; border:none; border-radius:5px;">
+            Save Family
+          </button>
+          <button type="button" onclick="closeFamilyModal()" style="flex:1; padding:10px; background:#f44336; color:white; border:none; border-radius:5px;">
+            Cancel
+          </button>
+        </div>
+      </form>
+      
+      <div id="familyMessage" style="margin-top:15px; padding:10px; border-radius:5px; display:none;"></div>
+    </div>
+  </div>
+
+  <!-- Button to trigger registration (Add this where you want) -->
+  <button onclick="openFamilyRegistration()" style="position:fixed; bottom:20px; right:20px; padding:15px; background:#2196F3; color:white; border:none; border-radius:50%; z-index:999;">
+    Register Family
+  </button>
+
+  <script>
+    // Firebase services
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    const storage = firebase.storage();
+    
+    // ===== MODAL FUNCTIONS =====
+    function openFamilyRegistration() {
+      document.getElementById('familyRegistrationModal').style.display = 'block';
+    }
+    
+    function closeFamilyModal() {
+      document.getElementById('familyRegistrationModal').style.display = 'none';
+      resetForm();
+    }
+    
+    function toggleChildrenFields() {
+      const hasChildren = document.getElementById('hasChildren').checked;
+      document.getElementById('childrenFields').style.display = hasChildren ? 'block' : 'none';
+    }
+    
+    function toggleHousePlanField() {
+      const hasHouse = document.getElementById('hasHouse').checked;
+      document.getElementById('housePlanField').style.display = hasHouse ? 'block' : 'none';
+    }
+    
+    function resetForm() {
+      document.getElementById('familyForm').reset();
+      document.getElementById('childrenFields').style.display = 'none';
+      document.getElementById('housePlanField').style.display = 'none';
+      document.getElementById('familyMessage').style.display = 'none';
+      // Reset city to Addis Ababa
+      document.getElementById('city').value = 'Addis Ababa';
+    }
+    
+    // ===== FIREBASE FUNCTIONS =====
+    async function uploadHousePlan(file, familyId) {
+      try {
+        // Show progress bar
+        document.getElementById('uploadProgress').style.display = 'block';
+        document.getElementById('uploadStatus').textContent = 'Uploading...';
+        
+        // Create storage reference
+        const storageRef = storage.ref();
+        const fileExtension = file.name.split('.').pop();
+        const fileRef = storageRef.child(`house-plans/${familyId}.${fileExtension}`);
+        
+        // Upload file with progress tracking
+        const uploadTask = fileRef.put(file);
+        
+        return new Promise((resolve, reject) => {
+          uploadTask.on(
+            'state_changed',
+            (snapshot) => {
+              // Update progress
+              const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+              document.getElementById('uploadProgressBar').value = progress;
+              document.getElementById('uploadStatus').textContent = `Uploading: ${Math.round(progress)}%`;
+            },
+            (error) => {
+              // Hide progress bar on error
+              document.getElementById('uploadProgress').style.display = 'none';
+              reject(error);
+            },
+            async () => {
+              // Upload completed successfully
+              const downloadURL = await uploadTask.snapshot.ref.getDownloadURL();
+              document.getElementById('uploadProgress').style.display = 'none';
+              resolve(downloadURL);
+            }
+          );
+        });
+      } catch (error) {
+        console.error('Upload error:', error);
+        throw error;
+      }
+    }
+    
+    async function registerFamily(familyData, housePlanFile = null) {
+      try {
+        // First, create the family document
+        const familyRef = db.collection('families').doc();
+        const familyId = familyRef.id;
+        
+        // Prepare family data WITH ADDRESS
+        const familyDoc = {
+          fatherName: familyData.fatherName,
+          motherName: familyData.motherName,
+          hasChildren: familyData.hasChildren,
+          hasHouse: familyData.hasHouse,
+          // Address object
+          address: {
+            city: familyData.city,
+            subCity: familyData.subCity || '',
+            woreda: familyData.woreda || '',
+            kebele: familyData.kebele || '',
+            houseNumber: familyData.houseNumber || '',
+            phone: familyData.phone || ''
+          },
+          // Also store city separately for easy querying
+          city: familyData.city,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          // Add family number for reference
+          familyNumber: `FAM-${Date.now().toString().slice(-6)}`
+        };
+        
+        // Add children names if they have children
+        if (familyData.hasChildren && familyData.childrenNames) {
+          // Convert comma-separated string to array
+          const childrenArray = familyData.childrenNames
+            .split(',')
+            .map(name => name.trim())
+            .filter(name => name.length > 0);
+          
+          familyDoc.childrenNames = childrenArray;
+        }
+        
+        // If there's a house plan file, upload it first
+        if (familyData.hasHouse && housePlanFile) {
+          const housePlanURL = await uploadHousePlan(housePlanFile, familyId);
+          familyDoc.housePlanURL = housePlanURL;
+        }
+        
+        // Save to Firestore
+        await familyRef.set(familyDoc);
+        
+        return { 
+          success: true, 
+          familyId: familyId, 
+          data: familyDoc,
+          message: `Family registered successfully! ID: ${familyId}`
+        };
+        
+      } catch (error) {
+        console.error('Registration error:', error);
+        return { 
+          success: false, 
+          error: error.message,
+          message: `Registration failed: ${error.message}`
+        };
+      }
+    }
+    
+    // ===== FORM SUBMISSION =====
+    document.getElementById('familyForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      // Disable submit button
+      const submitBtn = this.querySelector('button[type="submit"]');
+      const originalText = submitBtn.textContent;
+      submitBtn.textContent = 'Saving...';
+      submitBtn.disabled = true;
+      
+      // Get form values
+      const fatherName = document.getElementById('fatherName').value.trim();
+      const motherName = document.getElementById('motherName').value.trim();
+      const hasChildren = document.getElementById('hasChildren').checked;
+      const childrenNames = document.getElementById('childrenNames').value;
+      const hasHouse = document.getElementById('hasHouse').checked;
+      const housePlanFile = document.getElementById('housePlanFile').files[0];
+      
+      // Get address values
+      const city = document.getElementById('city').value;
+      const subCity = document.getElementById('subCity').value;
+      const woreda = document.getElementById('woreda').value;
+      const kebele = document.getElementById('kebele').value;
+      const houseNumber = document.getElementById('houseNumber').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      
+      // Validation
+      if (!fatherName || !motherName) {
+        showMessage('Please fill in both father and mother names', 'error');
+        submitBtn.textContent = originalText;
+        submitBtn.disabled = false;
+        return;
+      }
+      
+      if (!city) {
+        showMessage('Please select a city', 'error');
+        submitBtn.textContent = originalText;
+        submitBtn.disabled = false;
+        return;
+      }
+      
+      if (hasHouse && !housePlanFile) {
+        showMessage('Please select a house plan file or uncheck "Has House Plan"', 'error');
+        submitBtn.textContent = originalText;
+        submitBtn.disabled = false;
+        return;
+      }
+      
+      // Prepare data
+      const familyData = {
+        fatherName: fatherName,
+        motherName: motherName,
+        hasChildren: hasChildren,
+        childrenNames: childrenNames,
+        hasHouse: hasHouse,
+        // Address data
+        city: city,
+        subCity: subCity,
+        woreda: woreda,
+        kebele: kebele,
+        houseNumber: houseNumber,
+        phone: phone
+      };
+      
+      // Register family
+      const result = await registerFamily(familyData, housePlanFile);
+      
+      // Show result message
+      if (result.success) {
+        showMessage(`✅ ${result.message}`, 'success');
+        
+        // Display family details
+        const familyDetails = `
+          <div style="margin-top:10px; padding:10px; background:#f0f9ff; border-radius:5px; border-left:3px solid #2196F3;">
+            <strong>Family Details:</strong><br>
+            <small>Father: ${fatherName}</small><br>
+            <small>Mother: ${motherName}</small><br>
+            <small>Address: ${city}, ${subCity ? subCity + ', ' : ''}Woreda ${woreda || 'N/A'}, Kebele ${kebele || 'N/A'}</small><br>
+            <small>Family ID: ${result.familyId}</small>
+          </div>
+        `;
+        
+        document.getElementById('familyMessage').innerHTML += familyDetails;
+        
+        // Reset form after 5 seconds
+        setTimeout(() => {
+          resetForm();
+          closeFamilyModal();
+          
+          // Optional: Communicate with Flutter app
+          if (window.flutter_inappwebview) {
+            window.flutter_inappwebview.callHandler('familyRegistered', result);
+          }
+        }, 5000);
+      } else {
+        showMessage(`❌ ${result.message}`, 'error');
+      }
+      
+      // Re-enable button
+      submitBtn.textContent = originalText;
+      submitBtn.disabled = false;
+    });
+    
+    function showMessage(text, type) {
+      const messageDiv = document.getElementById('familyMessage');
+      messageDiv.innerHTML = text;
+      messageDiv.style.display = 'block';
+      messageDiv.style.background = type === 'success' ? '#d4edda' : '#f8d7da';
+      messageDiv.style.color = type === 'success' ? '#155724' : '#721c24';
+      messageDiv.style.border = `1px solid ${type === 'success' ? '#c3e6cb' : '#f5c6cb'}`;
+      messageDiv.style.padding = '10px';
+      messageDiv.style.borderRadius = '5px';
+    }
+    
+    // ===== COMMUNICATION WITH FLUTTER =====
+    // Function to get all families (for Flutter to call)
+    window.getAllFamilies = async function() {
+      try {
+        const snapshot = await db.collection('families').orderBy('createdAt', 'desc').get();
+        const families = [];
+        snapshot.forEach(doc => {
+          families.push({
+            id: doc.id,
+            ...doc.data()
+          });
+        });
+        return families;
+      } catch (error) {
+        console.error('Error getting families:', error);
+        return [];
+      }
+    };
+    
+    // Function to search families by mother name
+    window.searchFamiliesByMotherName = async function(motherName) {
+      try {
+        const snapshot = await db.collection('families')
+          .where('motherName', '>=', motherName.toLowerCase())
+          .where('motherName', '<=', motherName.toLowerCase() + '\uf8ff')
+          .limit(10)
+          .get();
+        
+        const families = [];
+        snapshot.forEach(doc => {
+          families.push({
+            id: doc.id,
+            ...doc.data()
+          });
+        });
+        return families;
+      } catch (error) {
+        console.error('Error searching families:', error);
+        return [];
+      }
+    };
+    
+    // Function to get a specific family
+    window.getFamilyById = async function(familyId) {
+      try {
+        const doc = await db.collection('families').doc(familyId).get();
+        if (doc.exists) {
+          return { id: doc.id, ...doc.data() };
+        } else {
+          return null;
+        }
+      } catch (error) {
+        console.error('Error getting family:', error);
+        return null;
+      }
+    };
+    
+    // ===== FUNCTION TO ADD 50 ETHIOPIAN FAMILIES (UPDATED WITH ADDRESS) =====
+    window.add50EthiopianFamilies = async function() {
+      console.log('🚀 Starting to add 50 Ethiopian families to Firebase...\n');
+      
+      const ethiopianNames = {
+        maleFirstNames: ["Girma", "Teklu", "Abebe", "Kebede", "Mulugeta", "Tesfaye", "Worku", "Dawit", "Solomon", "Yohannes"],
+        femaleFirstNames: ["Alemitu", "Mulu", "Worknesh", "Tigist", "Selamawit", "Hanna", "Marta", "Eyerusalem", "Rahel", "Ruth"],
+        lastNames: ["Tadesse", "Tesfaye", "Gebremichael", "Hailu", "Kebede", "Mulugeta", "Worku", "Solomon", "Yohannes", "Mikael"],
+        childrenNames: ["Dawit", "Yohannes", "Mikael", "Samuel", "Alemitu", "Selam", "Hanna", "Marta", "Rahel", "Ruth"]
+      };
+      
+      const subCities = ["Bole", "Kirkos", "Arada", "Lideta", "Yeka", "Nifas Silk", "Kolfe Keranio", "Gulele"];
+      const housePlanURLs = [
+        "https://firebasestorage.googleapis.com/house-plans/plan1.pdf",
+        "https://firebasestorage.googleapis.com/house-plans/plan2.jpg",
+        null, null, null
+      ];
+      
+      function getRandomElement(array) {
+        return array[Math.floor(Math.random() * array.length)];
+      }
+      
+      function getRandomInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+      
+      const successful = [];
+      
+      for (let i = 1; i <= 50; i++) {
+        const fatherFirstName = getRandomElement(ethiopianNames.maleFirstNames);
+        const motherFirstName = getRandomElement(ethiopianNames.femaleFirstNames);
+        const lastName = getRandomElement(ethiopianNames.lastNames);
+        
+        const hasChildren = Math.random() > 0.2;
+        const numChildren = hasChildren ? getRandomInt(1, 4) : 0;
+        const childrenNames = [];
+        for (let j = 0; j < numChildren; j++) {
+          childrenNames.push(getRandomElement(ethiopianNames.childrenNames));
+        }
+        
+        const hasHouse = Math.random() > 0.4;
+        const housePlanURL = hasHouse ? getRandomElement(housePlanURLs) : null;
+        
+        const familyData = {
+          fatherName: `${fatherFirstName} ${lastName}`,
+          motherName: `${motherFirstName} ${lastName}`,
+          hasChildren: hasChildren,
+          childrenNames: childrenNames,
+          hasHouse: hasHouse,
+          housePlanURL: housePlanURL,
+          city: "Addis Ababa",
+          address: {
+            city: "Addis Ababa",
+            subCity: getRandomElement(subCities),
+            woreda: getRandomInt(1, 10).toString(),
+            kebele: getRandomInt(1, 20).toString(),
+            houseNumber: `${getRandomInt(100, 999)}`,
+            phone: `09${getRandomInt(10000000, 99999999)}`
+          },
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          familyNumber: `FAM-${String(i).padStart(3, '0')}`,
+          status: "active"
+        };
+        
+        try {
+          await db.collection('families').add(familyData);
+          successful.push({
+            number: familyData.familyNumber,
+            father: familyData.fatherName,
+            mother: familyData.motherName,
+            address: `${familyData.address.subCity}, Woreda ${familyData.address.woreda}`
+          });
+          
+          console.log(`✅ Added ${i}/50: ${fatherFirstName} ${lastName} & ${motherFirstName} ${lastName}`);
+          console.log(`   Address: ${familyData.address.subCity}, Woreda ${familyData.address.woreda}`);
+          
+          // Small delay to avoid rate limiting
+          if (i % 10 === 0) await new Promise(r => setTimeout(r, 500));
+          
+        } catch (error) {
+          console.log(`❌ Failed ${i}: ${error.message}`);
+        }
+      }
+      
+      console.log('\n📊 COMPLETE! Added ' + successful.length + ' families.');
+      console.log('Sample families with addresses:');
+      successful.slice(0, 5).forEach(f => {
+        console.log(`  - ${f.number}: ${f.father} & ${f.mother} (${f.address})`);
+      });
+      
+      return successful.length;
+    };
+    
+    console.log('✅ Family registration system ready!');
+    console.log('Available functions:');
+    console.log('  - openFamilyRegistration() - Open registration form');
+    console.log('  - getAllFamilies() - Get all families from Firebase');
+    console.log('  - searchFamiliesByMotherName("name") - Search families');
+    console.log('  - add50EthiopianFamilies() - Add 50 test families with addresses');
+    
+  </script>
+</body>
+</html>
